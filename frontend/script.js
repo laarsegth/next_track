@@ -1,5 +1,5 @@
-// Hent genreknapperne, coverbilledet og teksten ved siden af.
-const genreButtons = document.querySelectorAll(".genre-button");
+const genreButtons = document.getElementById("genre-buttons");
+const exploreButton = document.querySelector(".udforsk");
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
 
@@ -7,36 +7,73 @@ const genreCoverLabel = document.getElementById("genre-cover-label");
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-// Kør showGenre, når brugeren klikker på en genreknap.
-for (const button of genreButtons) {
-    button.addEventListener("click", showGenre);
+// De genrer, der vises i appen, i samme rækkefølge som før.
+const genreOptions = [
+    { id: 15, label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
+    { id: 2, style: "jazz", cover: "jazz.png" },
+    { id: 17, label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
+    { id: 23, label: "Indie", style: "indie", cover: "indie.png" },
+    { id: 9, style: "pop", cover: "pop.png" },
+    { id: 14, label: "Soul", style: "soul", cover: "soul.png" },
+    { id: 1, style: "rock", cover: "rock.png" },
+    { id: 24, label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
+];
+
+async function loadGenreButtons() {
+    try {
+        const response = await fetch("/api/genres");
+        if (!response.ok) {
+            throw new Error("Kunne ikke hente genrer.");
+        }
+
+        const genres = await response.json();
+        const buttons = document.createDocumentFragment();
+
+        for (const option of genreOptions) {
+            const genre = genres.find((item) => item.genre_id === option.id);
+            if (!genre) {
+                continue;
+            }
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.classList.add("genre-button", option.style);
+            button.dataset.genreId = genre.genre_id;
+            button.dataset.cover = option.cover;
+            button.setAttribute("aria-pressed", "false");
+
+            const title = document.createElement("span");
+            title.className = "genre-title";
+            title.textContent = option.label ?? genre.name;
+
+            const check = document.createElement("span");
+            check.className = "check-circle";
+
+            button.append(title, check);
+            button.addEventListener("click", showGenre);
+            buttons.append(button);
+        }
+
+        genreButtons.replaceChildren(buttons);
+    } catch {
+        genreButtons.textContent = "Kunne ikke hente genrer.";
+    }
 }
 
+exploreButton.addEventListener("click", showGenre);
+loadGenreButtons();
+
 function showGenre(event) {
-    // currentTarget er den knap, der lytter efter klikket.
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
-     const genreIds = {
-    "Jazz": 2,
-    "Elektronisk": 15,
-    "Hip-hop": 17,
-    "Indie": 23,        //23 er faktisk ikke Indie, vi har den slet ikke i vores CSV.
-    "Pop": 9,
-    "Soul": 14,
-    "Rock": 1,
-    "Klassisk": 24
-};
+    const genreId = button.dataset.genreId;
 
-    if (genre === "Udforsk") { 
-        getNextTrackUdforsk();     // Hvis genren du vælger er "Udforsk" så vælg en random sang fra databasen.
+    if (button === exploreButton) {
+        getNextTrackUdforsk();
     } else {
-        const genreId = genreIds[genre];
-
-        if (genreId) {              // Hvis der vælges en specifik genre, så vælges der en sang fra den genre.
-            getNextTrack(genreId);
-        }
+        getNextTrack(genreId);
     }
-    
+
     // Filnavnet står i knappens data-cover i HTML.
     const cover = button.dataset.cover;
     const hasCover = Boolean(cover);

@@ -130,6 +130,10 @@ body {
    4. GENREKNAPPER
 ======================================== */
 
+#genre-buttons {
+    display: contents;
+}
+
 .genre-button {
     position: relative;
     display: grid;

@@ -12,6 +12,7 @@ server.use(onEachRequest);
 server.listen(port, onServerReady);
 
 
+server.get('/api/genres', onGetGenres);
 server.get('/api/nexttrack/:genre_id', onGetNextTrack);
 server.get('/api/udforsk', onGetNextTrackUdforsk);
 
@@ -57,46 +58,10 @@ server.get('/api/udforsk', onGetNextTrackUdforsk);
         
         response.json(result.rows[0]);
     }
-/*
-async function loadGenreButtons() {
-    const container = document.getElementById('genre-buttons');
-
-    try {
-        const response = await fetch('/api/genres');
-
-        if (!response.ok) {
-            throw new Error('Kunne ikke hente genrer.');
-        }
-
-        const genres = await response.json();
-
-        for (const genre of genres) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = genre.name;
-
-            button.addEventListener('click', () => {
-                window.location.href = `genre.html?id=${genre.id}`;
-            });
-
-            container.appendChild(button);
-        }
-    } catch {
-        container.textContent = 'Kunne ikke hente genrer.';
-    }
+async function onGetGenres(request, response) {
+    const result = await db.query('SELECT genre_id, name FROM genres ORDER BY genre_id');
+    response.json(result.rows);
 }
-
-loadGenreButtons();
-*/
-
-
-
-
-
-
-
-
-
 
 function onEachRequest(request, response, next) {
     console.log(new Date(), request.method, request.url);
