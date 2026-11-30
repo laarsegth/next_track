@@ -1,4 +1,4 @@
-const exploreButton = document.querySelector(".udforsk");
+const udforskButton = document.querySelector(".udforsk");
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
 
@@ -6,6 +6,7 @@ const genreCoverLabel = document.getElementById("genre-cover-label");
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
+// Tallene er genrernes ID i databasen. Hver genre har en CSS-klasse og et coverbillede.
 const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
@@ -21,14 +22,17 @@ async function loadGenreButtons() {
     const container = document.getElementById("genre-buttons");
 
     try {
+        // Bed serveren om listen over genrer.
         const response = await fetch("/api/genres");
         if (!response.ok) {
             throw new Error("Kunne ikke hente genrer.");
         }
 
+        // Læs serverens svar som en liste, JavaScript kan bruge.
         const genres = await response.json();
 
         for (const genre of genres) {
+            // Brug genrens ID til at finde farve og billede ovenfor.
             const option = genreOptions[genre.genre_id];
             if (!option) {
                 continue;
@@ -37,6 +41,7 @@ async function loadGenreButtons() {
             const button = document.createElement("button");
             button.type = "button";
             button.classList.add("genre-button", option.style);
+            // Gem genrens ID og billedets filnavn på knappen til senere.
             button.dataset.genreId = genre.genre_id;
             button.dataset.cover = option.cover;
             button.setAttribute("aria-pressed", "false");
@@ -45,10 +50,12 @@ async function loadGenreButtons() {
             title.className = "genre-title";
             title.textContent = option.label ?? genre.name;
 
+            // Tilføj cirklen, hvor fluebenet vises, når knappen vælges.
             const check = document.createElement("span");
             check.className = "check-circle";
 
             button.append(title, check);
+            // Kør showGenre ved klik, og sæt knappen ind på siden.
             button.addEventListener("click", showGenre);
             container.appendChild(button);
         }
@@ -57,15 +64,16 @@ async function loadGenreButtons() {
     }
 }
 
-exploreButton.addEventListener("click", showGenre);
+udforskButton.addEventListener("click", showGenre);
 loadGenreButtons();
 
 function showGenre(event) {
+    // currentTarget er den knap, der blev klikket på.
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
     const genreId = button.dataset.genreId;
 
-    if (button === exploreButton) {
+    if (button === udforskButton) {
         getNextTrackUdforsk();
     } else {
         getNextTrack(genreId);
