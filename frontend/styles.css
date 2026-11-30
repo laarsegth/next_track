@@ -73,10 +73,8 @@ body {
     place-items: center;
     margin-left: auto;
     border-radius: 50%;
-    background: #777;
-    color: white;
+    color: black;
     font-weight: bold;
-    text-decoration: none;
 }
 
 
