@@ -1,4 +1,3 @@
-const genreButtons = document.getElementById("genre-buttons");
 const exploreButton = document.querySelector(".udforsk");
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
@@ -7,19 +6,20 @@ const genreCoverLabel = document.getElementById("genre-cover-label");
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-// De genrer, der vises i appen, i samme rækkefølge som før.
-const genreOptions = [
-    { id: 15, label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
-    { id: 2, style: "jazz", cover: "jazz.png" },
-    { id: 17, label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
-    { id: 23, label: "Indie", style: "indie", cover: "indie.png" },
-    { id: 9, style: "pop", cover: "pop.png" },
-    { id: 14, label: "Soul", style: "soul", cover: "soul.png" },
-    { id: 1, style: "rock", cover: "rock.png" },
-    { id: 24, label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
-];
+const genreOptions = {
+    15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
+    2: { style: "jazz", cover: "jazz.png" },
+    17: { label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
+    23: { label: "Indie", style: "indie", cover: "indie.png" },
+    9: { style: "pop", cover: "pop.png" },
+    14: { label: "Soul", style: "soul", cover: "soul.png" },
+    1: { style: "rock", cover: "rock.png" },
+    24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
+};
 
 async function loadGenreButtons() {
+    const container = document.getElementById("genre-buttons");
+
     try {
         const response = await fetch("/api/genres");
         if (!response.ok) {
@@ -27,11 +27,10 @@ async function loadGenreButtons() {
         }
 
         const genres = await response.json();
-        const buttons = document.createDocumentFragment();
 
-        for (const option of genreOptions) {
-            const genre = genres.find((item) => item.genre_id === option.id);
-            if (!genre) {
+        for (const genre of genres) {
+            const option = genreOptions[genre.genre_id];
+            if (!option) {
                 continue;
             }
 
@@ -51,12 +50,10 @@ async function loadGenreButtons() {
 
             button.append(title, check);
             button.addEventListener("click", showGenre);
-            buttons.append(button);
+            container.appendChild(button);
         }
-
-        genreButtons.replaceChildren(buttons);
     } catch {
-        genreButtons.textContent = "Kunne ikke hente genrer.";
+        container.textContent = "Kunne ikke hente genrer.";
     }
 }
 
