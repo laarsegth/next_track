@@ -57,8 +57,37 @@ server.get('/api/udforsk', onGetNextTrackUdforsk);
         
         response.json(result.rows[0]);
     }
+/*
+async function loadGenreButtons() {
+    const container = document.getElementById('genre-buttons');
 
+    try {
+        const response = await fetch('/api/genres');
 
+        if (!response.ok) {
+            throw new Error('Kunne ikke hente genrer.');
+        }
+
+        const genres = await response.json();
+
+        for (const genre of genres) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = genre.name;
+
+            button.addEventListener('click', () => {
+                window.location.href = `genre.html?id=${genre.id}`;
+            });
+
+            container.appendChild(button);
+        }
+    } catch {
+        container.textContent = 'Kunne ikke hente genrer.';
+    }
+}
+
+loadGenreButtons();
+*/
 
 
 
