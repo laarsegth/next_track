@@ -22,6 +22,7 @@ async function onGetUsers(request, response) {
         const result = await db.query(`
             SELECT *
             FROM users
+            where active = true
             ORDER BY user_id
         `);
 
