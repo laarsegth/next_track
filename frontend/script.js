@@ -11,7 +11,7 @@ const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
     17: { label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
-    23: { label: "Indie", style: "indie", cover: "indie.png" },
+    23: { label: "Alternative", style: "indie", cover: "Alternative.png" },
     9: { style: "pop", cover: "pop.png" },
     14: { label: "Soul", style: "soul", cover: "soul.png" },
     1: { style: "rock", cover: "rock.png" },
@@ -119,3 +119,22 @@ async function getNextTrackUdforsk() {
     trackTitle.textContent = track.track;
     trackArtist.textContent = track.artist;
 }
+
+
+async function getUsers() {
+    const response = await fetch("/api/users");
+    const users = await response.json();
+
+    const userSelect = document.getElementById("user-select");
+
+    for (const user of users) {
+        const option = document.createElement("option");
+
+        option.value = user.user_id;
+        option.textContent = user.screen_name;
+
+        userSelect.appendChild(option);
+    }
+}
+//Kald af funktionen 
+getUsers();

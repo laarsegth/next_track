@@ -15,6 +15,28 @@ server.listen(port, onServerReady);
 server.get('/api/genres', onGetGenres);
 server.get('/api/nexttrack/:genre_id', onGetNextTrack);
 server.get('/api/udforsk', onGetNextTrackUdforsk);
+server.get('/api/users', onGetUsers);
+
+async function onGetUsers(request, response) {
+    try {
+        const result = await db.query(`
+            SELECT *
+            FROM users
+            ORDER BY user_id
+        `);
+
+        console.log("Users fundet:", result.rows);
+
+        response.json(result.rows);
+
+    } catch (error) {
+        console.error(error);
+
+        response.status(500).json({
+            error: error.message
+        });
+    }
+}
 
 
     async function onGetNextTrack(request, response) {
