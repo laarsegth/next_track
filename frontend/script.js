@@ -71,13 +71,7 @@ function showGenre(event) {
     // currentTarget er den knap, der blev klikket på.
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
-    const genreId = button.dataset.genreId;
-
-    if (button === udforskButton) {
-        getNextTrackUdforsk();
-    } else {
-        getNextTrack(genreId);
-    }
+    getNextTrack(button.dataset.genreId);
 
     // Filnavnet står i knappens data-cover i HTML.
     const cover = button.dataset.cover;
@@ -103,7 +97,8 @@ function showGenre(event) {
 }
 
 async function getNextTrack(genreId) {
-    const response = await fetch(`/api/nexttrack/${genreId}`);
+    const url = genreId ? `/api/nexttrack/${genreId}` : "/api/udforsk";
+    const response = await fetch(url);
 
     const track = await response.json();
 
@@ -111,14 +106,20 @@ async function getNextTrack(genreId) {
     trackArtist.textContent = track.artist;
 }
 
-async function getNextTrackUdforsk() {
-    const response = await fetch("/api/udforsk");
+const skipButton = document.querySelector(".player-skip");
+skipButton?.addEventListener("click", async () => {
+    const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
+    skipButton.disabled = true;
 
-    const track = await response.json();
-
-    trackTitle.textContent = track.track;
-    trackArtist.textContent = track.artist;
-}
+    try {
+        await getNextTrack(selectedGenre?.dataset.genreId);
+    } catch {
+        trackTitle.textContent = "Kunne ikke hente næste track.";
+        trackArtist.textContent = "";
+    } finally {
+        skipButton.disabled = false;
+    }
+});
 
 
 async function getUsers() {

@@ -374,7 +374,8 @@ body {
     inset: auto 0 0;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 420px);
+    grid-template-columns: minmax(0, 420px) auto;
+    gap: 8px;
     align-items: center;
     justify-content: center;
     min-height: calc(var(--player-bar-height) + env(safe-area-inset-bottom));
@@ -387,6 +388,22 @@ body {
     display: block;
     width: 100%;
     height: 40px;
+}
+
+.player-skip {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 20px;
+    background: #2949ed;
+    color: #fff;
+    font: 600 14px Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.player-skip:disabled {
+    opacity: 0.6;
 }
 
 
