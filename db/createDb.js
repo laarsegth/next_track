@@ -23,7 +23,8 @@ await db.query(`
     create table genres (
         genre_id          integer primary key,
         name              text,
-        description       text
+        description       text,
+        votes             integer not null default 0
     )
 `);
 

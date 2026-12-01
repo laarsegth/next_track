@@ -81,6 +81,10 @@ async function onGetUsers(request, response) {
         
         response.json(result.rows[0]);
     }
+
+
+
+    
 async function onGetGenres(request, response) {
     const result = await db.query('SELECT genre_id, name FROM genres ORDER BY genre_id');
     response.json(result.rows);
