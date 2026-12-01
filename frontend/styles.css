@@ -145,6 +145,7 @@ body {
     cursor: pointer;
 }
 
+
 .genre-title {
     font-size: 18px;
     font-weight: 600;
@@ -417,6 +418,6 @@ body {
 ======================================== */
 
 .under-stem-knap {
-    white-space: nowrap;
     color: #777;
+    font-size: 14px;
 }
