@@ -64,6 +64,15 @@ await db.query(`
     )
 `);
 
+await db.query(`
+    create table votes (
+        vote_id           serial primary key,
+        user_id           integer references users(user_id),
+        genre_id          integer references genres(genre_id),
+        unique            (user_id, genre_id)
+    )
+`);
+
 
 await upload(db, 'db/artists.csv',`
     copy artists (artist_id, stage_name, nationality)
