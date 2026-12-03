@@ -6,6 +6,7 @@ const timestamp = (await db.query('select now() as timestamp')).rows[0]['timesta
 console.log(`Recreating database on ${timestamp}...`);
 
 await db.query('drop table if exists tracks');
+await db.query('drop table if exists votes');
 await db.query('drop table if exists albums');
 await db.query('drop table if exists genres');
 await db.query('drop table if exists users');

@@ -90,9 +90,9 @@ async function onGetVotes(request, response) {
     const user_id = request.params.user_id;
 
     const result = await db.query(`
-        SELECT COUNT(*)
-        FROM votes
-        WHERE user_id = $1
+        select COUNT(*)
+        from votes
+        where user_id = $1
     `, [user_id]);
 
     response.json(result.rows[0]);
@@ -105,9 +105,9 @@ async function onPostVote(request, response) {
     const genre_id = request.body.genre_id;
 
     const voteCount = await db.query(`
-        SELECT COUNT(*)
-        FROM votes
-        WHERE user_id = $1
+        select count(*)
+        from votes
+        where user_id = $1
     `, [user_id]);
 
     const numberOfVotes = Number(voteCount.rows[0].count);
