@@ -1,31 +1,18 @@
-
-// ==========================================
-// 1. FIND HTML-ELEMENTERNE
-// ==========================================
-
-// Knapper og billeder
 const udforskButton = document.querySelector(".udforsk");
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
 
-// Tekst til sangen, der afspilles
+//Variabler til tekst under covebilledet, det som afspilles lige nu.
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-// Bruger og afstemning
+//Variabel til at vælge bruger
 const userSelect = document.getElementById("user-select");
+
+//Variabel til at finde stem knappen
 const voteButton = document.querySelector(".vote-button");
-const changeVibeButton = document.querySelector(".vibe-button");
-const skipButton = document.querySelector(".player-skip");
 
-
-// ==========================================
-// 2. GENRERNES INFORMATION
-// ==========================================
-
-// Hver genre har et ID fra databasen,
-// en CSS-klasse og et tilhørende coverbillede.
-
+// Tallene er genrernes ID i databasen. Hver genre har en CSS-klasse og et coverbillede.
 const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
@@ -34,112 +21,86 @@ const genreOptions = {
     9: { style: "pop", cover: "pop.png" },
     14: { label: "Soul", style: "soul", cover: "soul.png" },
     1: { style: "rock", cover: "rock.png" },
-    24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" }
+    24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
 };
-
-
-// ==========================================
-// 3. HENT GENRER FRA SERVEREN
-// ==========================================
-
-// Henter genrer fra API'et og opretter en knap
-// for hver genre, der findes i genreOptions.
 
 async function loadGenreButtons() {
     const container = document.getElementById("genre-buttons");
 
     try {
+        // Bed serveren om listen over genrer.
         const response = await fetch("/api/genres");
-
         if (!response.ok) {
             throw new Error("Kunne ikke hente genrer.");
         }
 
+        // Læs serverens svar som en liste, JavaScript kan bruge.
         const genres = await response.json();
 
         for (const genre of genres) {
+            // Brug genrens ID til at finde farve og billede ovenfor.
             const option = genreOptions[genre.genre_id];
-
-            if (!option) continue;
+            if (!option) {
+                continue;
+            }
 
             const button = document.createElement("button");
             button.type = "button";
             button.classList.add("genre-button", option.style);
-
-            // Gem genre-ID og coverbillede på knappen
+            // Gem genrens ID og billedets filnavn på knappen til senere.
             button.dataset.genreId = genre.genre_id;
             button.dataset.cover = option.cover;
             button.setAttribute("aria-pressed", "false");
 
-            // Opret genrens navn
             const title = document.createElement("span");
             title.className = "genre-title";
             title.textContent = option.label ?? genre.name;
 
-            // Opret cirklen med flueben
+            // Tilføj cirklen, hvor fluebenet vises, når knappen vælges.
             const check = document.createElement("span");
             check.className = "check-circle";
 
             button.append(title, check);
-
-            // Når der klikkes, vælges eller fravælges genren
+            // Kør showGenre ved klik, og sæt knappen ind på siden.
             button.addEventListener("click", showGenre);
-
             container.appendChild(button);
         }
-
-    } catch (error) {
+    } catch {
         container.textContent = "Kunne ikke hente genrer.";
     }
 }
 
-
-// ==========================================
-// 4. VÆLG EN GENRE
-// ==========================================
-
-// Funktionen aktiveres, når brugeren klikker på en genre.
-// Den holder styr på valgte genrer og viser coverbilledet.
+udforskButton.addEventListener("click", showGenre);
+loadGenreButtons();
 
 function showGenre(event) {
     const button = event.currentTarget;
+    const genre = button.querySelector(".genre-title").textContent;
 
     const isSelected = button.getAttribute("aria-pressed") === "true";
     const selectedGenres = getSelectedGenres();
 
-    // Brugeren må maksimalt vælge 3 genrer
     if (!isSelected && selectedGenres.length >= 3) {
         alert("Du kan maksimalt vælge 3 genrer");
         return;
     }
 
-    // Skift mellem valgt og ikke valgt
     button.setAttribute("aria-pressed", isSelected ? "false" : "true");
 
-    // Hent en sang fra den valgte genre
     getNextTrack(button.dataset.genreId);
 
-    // Vis genrens coverbillede
-    const genre = button.querySelector(".genre-title").textContent;
     const cover = button.dataset.cover;
+    const hasCover = Boolean(cover);
 
-    genreCover.hidden = !cover;
-    genreCoverLabel.hidden = Boolean(cover);
+    genreCover.hidden = !hasCover;
+    genreCoverLabel.hidden = hasCover;
     genreCoverLabel.textContent = genre;
 
-    if (cover) {
+    if (hasCover) {
         genreCover.src = "/images/" + cover;
         genreCover.alt = "Cover til " + genre;
     }
 }
-
-
-// ==========================================
-// 5. FIND VALGTE GENRER
-// ==========================================
-
-// Finder alle genreknapper, som brugeren har valgt.
-// Bruges blandt andet ved afstemning og genrevalg.
 
 function getSelectedGenres() {
     return document.querySelectorAll(
@@ -147,68 +108,24 @@ function getSelectedGenres() {
     );
 }
 
-
-// ==========================================
-// 6. HENT EN SANG FRA SERVEREN
-// ==========================================
-
-// Henter en tilfældig sang fra en bestemt genre.
-// Hvis der ikke er valgt en genre, hentes en sang
-// fra udforsk-funktionen i stedet.
-
 async function getNextTrack(genreId) {
-    const url = genreId
-        ? `/api/nexttrack/${genreId}`
-        : "/api/udforsk";
-
+    const url = genreId ? `/api/nexttrack/${genreId}` : "/api/udforsk";
     const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error("Kunne ikke hente næste track.");
-    }
 
     const track = await response.json();
 
-    // Opdater sangens titel og kunstner på hjemmesiden
     trackTitle.textContent = track.track;
     trackArtist.textContent = track.artist;
 }
 
-
-// ==========================================
-// 7. UDFORSK MUSIK
-// ==========================================
-
-// Henter en sang uden at vælge en bestemt genre.
-
-udforskButton.addEventListener("click", async () => {
-    genreCover.hidden = true;
-    genreCoverLabel.hidden = true;
-
-    try {
-        await getNextTrack();
-    } catch (error) {
-        trackTitle.textContent = "Kunne ikke hente næste track.";
-        trackArtist.textContent = "";
-    }
-});
-
-
-// ==========================================
-// 8. SKIP TIL NÆSTE SANG
-// ==========================================
-
-// Henter en ny sang fra den valgte genre.
-// Hvis ingen genre er valgt, hentes en tilfældig sang.
-
+const skipButton = document.querySelector(".player-skip");
 skipButton?.addEventListener("click", async () => {
-    const selectedGenre = getSelectedGenres()[0];
-
+    const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
     skipButton.disabled = true;
 
     try {
         await getNextTrack(selectedGenre?.dataset.genreId);
-    } catch (error) {
+    } catch {
         trackTitle.textContent = "Kunne ikke hente næste track.";
         trackArtist.textContent = "";
     } finally {
@@ -216,13 +133,6 @@ skipButton?.addEventListener("click", async () => {
     }
 });
 
-
-// ==========================================
-// 9. HENT BRUGERE FRA SERVEREN
-// ==========================================
-
-// Henter alle brugere fra API'et og indsætter
-// dem som valgmuligheder i brugerens dropdown-menu.
 
 async function getUsers() {
     const response = await fetch("/api/users");
@@ -238,13 +148,8 @@ async function getUsers() {
     }
 }
 
-
-// ==========================================
-// 10. SEND EN STEMME
-// ==========================================
-
-// Sender brugerens ID og den valgte genres ID
-// til serveren via et POST-kald.
+//Kald af funktionen 
+getUsers();
 
 async function sendVote(genreId) {
     const response = await fetch("/api/votes", {
@@ -265,16 +170,9 @@ async function sendVote(genreId) {
     }
 
     console.log("Serverens svar:", response.status, result);
+    console.log(result);
 }
 
-
-// ==========================================
-// 11. AFSTEMNING
-// ==========================================
-
-// Når brugeren klikker på stem-knappen,
-// sendes alle valgte genrer til serveren.
-// Efter en vellykket afstemning fjernes markeringerne.
 
 voteButton.addEventListener("click", async () => {
     const selectedGenres = getSelectedGenres();
@@ -283,7 +181,6 @@ voteButton.addEventListener("click", async () => {
         alert("Du skal vælge mindst 1 genre");
         return;
     }
-
     try {
         for (const genre of selectedGenres) {
             await sendVote(genre.dataset.genreId);
@@ -296,18 +193,12 @@ voteButton.addEventListener("click", async () => {
         });
 
     } catch (error) {
-        alert("Fejl: " + error.message);
-        console.error(error);
-    }
+    alert("Fejl: " + error.message);
+    console.error(error);
+}
 });
 
-
-// ==========================================
-// 12. NULSTIL AFSTEMNINGEN
-// ==========================================
-
-// Sender et DELETE-kald til serveren for at nulstille
-// afstemningen og fjerner alle stemmer.
+const changeVibeButton = document.querySelector(".vibe-button");
 
 changeVibeButton.addEventListener("click", async () => {
     const response = await fetch("/api/votes", {
@@ -322,7 +213,9 @@ changeVibeButton.addEventListener("click", async () => {
     }
 
     // Fjern alle genre-markeringer
-    getSelectedGenres().forEach(genre => {
+    const selectedGenres = getSelectedGenres();
+
+    selectedGenres.forEach(genre => {
         genre.setAttribute("aria-pressed", "false");
     });
 
@@ -330,11 +223,3 @@ changeVibeButton.addEventListener("click", async () => {
 });
 
 
-// ==========================================
-// 13. START PROGRAMMET
-// ==========================================
-
-// Hent genreknapper og brugere, når JavaScript-filen køres.
-
-loadGenreButtons();
-getUsers();
