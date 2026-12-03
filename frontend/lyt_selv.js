@@ -6,12 +6,6 @@ const genreCoverLabel = document.getElementById("genre-cover-label");
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-//Variabel til at vælge bruger
-const userSelect = document.getElementById("user-select");
-
-//Variabel til at finde stem knappen
-const voteButton = document.querySelector(".vote-button");
-
 // Tallene er genrernes ID i databasen. Hver genre har en CSS-klasse og et coverbillede.
 const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
@@ -74,38 +68,32 @@ udforskButton.addEventListener("click", showGenre);
 loadGenreButtons();
 
 function showGenre(event) {
+    // currentTarget er den knap, der blev klikket på.
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
-
-    const isSelected = button.getAttribute("aria-pressed") === "true";
-    const selectedGenres = getSelectedGenres();
-
-    if (!isSelected && selectedGenres.length >= 3) {
-        alert("Du kan maksimalt vælge 3 genrer");
-        return;
-    }
-
-    button.setAttribute("aria-pressed", isSelected ? "false" : "true");
-
     getNextTrack(button.dataset.genreId);
 
+    // Filnavnet står i knappens data-cover i HTML.
     const cover = button.dataset.cover;
     const hasCover = Boolean(cover);
 
+    // CSS bruger aria-pressed til at markere den valgte knap.
+    const previousButton = document.querySelector('.genre-button[aria-pressed="true"]');
+    if (previousButton) {
+        previousButton.setAttribute("aria-pressed", "false");
+    }
+    button.setAttribute("aria-pressed", "true");
+
+    // Vis coveret, hvis der er et filnavn. Ellers vis genrens navn.
     genreCover.hidden = !hasCover;
     genreCoverLabel.hidden = hasCover;
     genreCoverLabel.textContent = genre;
 
     if (hasCover) {
+        // src bestemmer, hvilken billedfil browseren viser.
         genreCover.src = "/images/" + cover;
         genreCover.alt = "Cover til " + genre;
     }
-}
-
-function getSelectedGenres() {
-    return document.querySelectorAll(
-        '.genre-button[aria-pressed="true"]'
-    );
 }
 
 async function getNextTrack(genreId) {
@@ -138,6 +126,8 @@ async function getUsers() {
     const response = await fetch("/api/users");
     const users = await response.json();
 
+    const userSelect = document.getElementById("user-select");
+
     for (const user of users) {
         const option = document.createElement("option");
 
@@ -147,77 +137,5 @@ async function getUsers() {
         userSelect.appendChild(option);
     }
 }
-
-async function sendVote(genreId) {
-    const response = await fetch("/api/votes", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            user_id: userSelect.value,
-            genre_id: genreId
-        })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.error);
-    }
-
-    console.log("Serverens svar:", response.status, result);
-    console.log(result);
-}
-
-
-voteButton.addEventListener("click", async () => {
-    const selectedGenres = getSelectedGenres();
-
-    if (selectedGenres.length === 0) {
-        alert("Du skal vælge mindst 1 genre");
-        return;
-    }
-    try {
-        for (const genre of selectedGenres) {
-            await sendVote(genre.dataset.genreId);
-        }
-
-        alert("Dine stemmer er blevet gemt!");
-
-        selectedGenres.forEach(genre => {
-            genre.setAttribute("aria-pressed", "false");
-        });
-
-    } catch (error) {
-    alert("Fejl: " + error.message);
-    console.error(error);
-}
-});
-
-const changeVibeButton = document.querySelector(".vibe-button");
-
-changeVibeButton.addEventListener("click", async () => {
-    const response = await fetch("/api/votes", {
-        method: "DELETE"
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        alert(result.error);
-        return;
-    }
-
-    // Fjern alle genre-markeringer
-    const selectedGenres = getSelectedGenres();
-
-    selectedGenres.forEach(genre => {
-        genre.setAttribute("aria-pressed", "false");
-    });
-
-    alert("Afstemningen er nulstillet!");
-});
-
 //Kald af funktionen 
 getUsers();
