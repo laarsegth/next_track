@@ -286,6 +286,13 @@ body {
     color: #2949ed;
 }
 
+.antal-stemmer {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-size: 14px;
+
+}
 
 /* ========================================
    7. HØJRE SIDE – PLAYER OG COVERBILLEDE

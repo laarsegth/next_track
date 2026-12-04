@@ -77,6 +77,31 @@ async function loadGenreButtons() {
 udforskButton.addEventListener("click", showGenre);
 loadGenreButtons();
 
+// ==========================================
+// HENT ANTAL STEMMER
+// ==========================================
+
+// Henter antal stemmer fra API'et og viser dem
+// på de tilhørende genreknapper.
+
+async function loadGenreVoteCounts() {
+    const response = await fetch("/api/genre-votes");
+    const genres = await response.json();
+
+    for (const genre of genres) {
+        const button = document.querySelector(
+            `.genre-button[data-genre-id="${genre.genre_id}"]`
+        );
+
+        if (button) {
+            const voteCount = button.querySelector(".antal-stemmer");
+            voteCount.textContent = genre.vote_count + " stemmer";
+        }
+    }
+}
+
+
+
 function showGenre(event) {
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
@@ -192,6 +217,8 @@ voteButton.addEventListener("click", async () => {
 
         alert("Dine stemmer er blevet gemt!");
 
+        await loadGenreVoteCounts();
+
         selectedGenres.forEach(genre => {
             genre.setAttribute("aria-pressed", "false");
         });
@@ -223,7 +250,13 @@ changeVibeButton.addEventListener("click", async () => {
         genre.setAttribute("aria-pressed", "false");
     });
 
+    document.querySelectorAll(".antal-stemmer").forEach(stemmer => {
+    stemmer.textContent = "0 stemmer";
+    });
+
     alert("Afstemningen er nulstillet!");
+
+
 });
 
 
