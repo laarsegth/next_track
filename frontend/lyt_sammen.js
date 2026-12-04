@@ -60,7 +60,11 @@ async function loadGenreButtons() {
             const check = document.createElement("span");
             check.className = "check-circle";
 
-            button.append(title, check);
+            const voteCount = document.createElement("span");
+            voteCount.className = "antal-stemmer";
+            voteCount.textContent = "0 stemmer";
+
+            button.append(title, check, voteCount);
             // Kør showGenre ved klik, og sæt knappen ind på siden.
             button.addEventListener("click", showGenre);
             container.appendChild(button);

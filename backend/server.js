@@ -19,7 +19,8 @@ server.get('/api/udforsk', onGetNextTrackUdforsk);
 server.get('/api/users', onGetUsers);
 server.get('/api/votes/:user_id', onGetVotes)
 server.post('/api/votes', onPostVote)
-server.delete("/api/votes", onDeleteVotes);
+server.delete('/api/votes', onDeleteVotes);
+server.get('/api/genre-votes', onGetGenreVotes);
 
 async function onGetUsers(request, response) {
     try {
@@ -153,6 +154,16 @@ async function onDeleteVotes(request, response) {
             error: "Kunne ikke nulstille stemmerne"
         });
     }
+}
+
+async function onGetGenreVotes(request, response) {
+    const result = await db.query(`
+        SELECT genre_id, COUNT(*) AS vote_count
+        FROM votes
+        GROUP BY genre_id
+    `);
+
+    response.json(result.rows);
 }
 
 async function onGetGenres(request, response) {
