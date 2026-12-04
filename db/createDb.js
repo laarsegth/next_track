@@ -74,6 +74,28 @@ await db.query(`
     )
 `);
 
+//Simuleret betaling til at "booste" sit/sine tracks
+await db.query(`
+    create table track_betaling (
+        betalings_id      serial primary key,
+        artist_id         integer references artists(artist_id),
+        track_id          integer references tracks(track_id),
+        har_betalt        boolean,
+        sandsynlighed     integer
+    )
+`);
+
+//Simuleret betaling til at "booste" sit album.
+await db.query(`
+    create table album_betaling (
+        betalings_id      serial primary key,
+        artist_id         integer references artists(artist_id),
+        album_id          integer references albums(album_id),
+        har_betalt        boolean,
+        sandsynlighed     integer
+    )
+`);
+
 
 await upload(db, 'db/artists.csv',`
     copy artists (artist_id, stage_name, nationality)
