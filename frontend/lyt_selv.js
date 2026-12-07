@@ -107,19 +107,28 @@ async function getNextTrack(genreId) {
 }
 
 const skipButton = document.querySelector(".player-skip");
-skipButton?.addEventListener("click", async () => {
-    const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
-    skipButton.disabled = true;
 
-    try {
-        await getNextTrack(selectedGenre?.dataset.genreId);
-    } catch {
-        trackTitle.textContent = "Kunne ikke hente næste track.";
-        trackArtist.textContent = "";
-    } finally {
-        skipButton.disabled = false;
-    }
-});
+if (skipButton) {
+    skipButton.addEventListener("click", () => {
+        const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
+        let genreId;
+
+        if (selectedGenre) {
+            genreId = selectedGenre.dataset.genreId;
+        }
+
+        skipButton.disabled = true;
+
+        getNextTrack(genreId)
+            .catch(() => {
+                trackTitle.textContent = "Kunne ikke hente næste track.";
+                trackArtist.textContent = "";
+            })
+            .then(() => {
+                skipButton.disabled = false;
+            });
+    });
+}
 
 
 async function getUsers() {

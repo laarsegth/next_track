@@ -151,7 +151,7 @@ async function getNextTrack(genreId) {
 const skipButton = document.querySelector(".player-skip");
 
 if (skipButton) {
-    skipButton.addEventListener("click", async () => {
+    skipButton.addEventListener("click", () => {
         const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
         let genreId;
 
@@ -161,14 +161,14 @@ if (skipButton) {
 
         skipButton.disabled = true;
 
-        try {
-            await getNextTrack(genreId);
-        } catch {
-            trackTitle.textContent = "Kunne ikke hente næste track.";
-            trackArtist.textContent = "";
-        }
-
-        skipButton.disabled = false;
+        getNextTrack(genreId)
+            .catch(() => {
+                trackTitle.textContent = "Kunne ikke hente næste track.";
+                trackArtist.textContent = "";
+            })
+            .then(() => {
+                skipButton.disabled = false;
+            });
     });
 }
 
