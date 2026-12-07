@@ -132,7 +132,7 @@ async function onPostVote(request, response) {
         console.error(error);
 
         response.status(500).json({
-            error: 'Der opstod en fejl ved afgivelse af stemme'
+            error: 'Ingen profil valgt.'
         });
     }
 }
@@ -140,7 +140,7 @@ async function onPostVote(request, response) {
 async function onDeleteVotes(request, response) {
     try {
         await db.query(`
-            DELETE FROM votes
+            delete from votes
         `);
 
         response.json({
@@ -158,16 +158,19 @@ async function onDeleteVotes(request, response) {
 
 async function onGetGenreVotes(request, response) {
     const result = await db.query(`
-        SELECT genre_id, COUNT(*) AS vote_count
-        FROM votes
-        GROUP BY genre_id
+        select genre_id, COUNT(*) AS vote_count
+        from votes
+        group BY genre_id
     `);
 
     response.json(result.rows);
 }
 
 async function onGetGenres(request, response) {
-    const result = await db.query('SELECT genre_id, name FROM genres ORDER BY genre_id');
+    const result = await db.query(`
+        select genre_id name from genres, 
+        order by genre_id
+    `);
     response.json(result.rows);
 }
 

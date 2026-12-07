@@ -47,6 +47,7 @@ async function loadGenreButtons() {
             const button = document.createElement("button");
             button.type = "button";
             button.classList.add("genre-button", option.style);
+            
             // Gem genrens ID og billedets filnavn på knappen til senere.
             button.dataset.genreId = genre.genre_id;
             button.dataset.cover = option.cover;
