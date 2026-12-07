@@ -150,27 +150,15 @@ async function getNextTrack(genreId) {
 
 const skipButton = document.querySelector(".player-skip");
 
-if (skipButton) {
-    skipButton.addEventListener("click", () => {
-        const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
-        let genreId;
+skipButton.addEventListener("click", async () => {
+    const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
 
-        if (selectedGenre) {
-            genreId = selectedGenre.dataset.genreId;
-        }
+    skipButton.disabled = true;
 
-        skipButton.disabled = true;
+    await getNextTrack(selectedGenre ? selectedGenre.dataset.genreId : null);
 
-        getNextTrack(genreId)
-            .catch(() => {
-                trackTitle.textContent = "Kunne ikke hente næste track.";
-                trackArtist.textContent = "";
-            })
-            .then(() => {
-                skipButton.disabled = false;
-            });
-    });
-}
+    skipButton.disabled = false;
+});
 
 
 async function getUsers() {
