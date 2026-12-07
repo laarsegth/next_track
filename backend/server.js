@@ -167,7 +167,7 @@ async function onGetGenreVotes(request, response) {
 }
 
 async function onGetGenres(request, response) {
-    const result = await db.query('SELECT genre_id, name FROM genres ORDER BY genre_id');
+    const result = await db.query(`SELECT genre_id, name FROM genres ORDER BY genre_id`);
     response.json(result.rows);
 }
 
@@ -178,3 +178,24 @@ function onEachRequest(request, response, next) {
 function onServerReady() {
     console.log('Webserver running on port', port);
 }
+
+
+/*
+async function OnGetUdforsk(request, response) {
+    const result  = await db.query(`
+        select 
+                t.track_id,
+                t.title as track,
+                ar.stage_name as artist,
+                a.title as album,
+                g.name as genre,
+                t.payment as payment
+            from tracks_payment t
+            join albums a
+                on t.album_id = a.album_id
+            join artists ar
+                on a.artist_id = ar.artist_id
+            order by payment desc()
+            limit 1`)
+}
+*/
