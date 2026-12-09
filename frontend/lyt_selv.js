@@ -1,12 +1,20 @@
+// ==========================================
+// 1. HTML elementer
+// ==========================================
+
 const udforskButton = document.querySelector(".udforsk");
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
 
-//Variabler til tekst under covebilledet, det som afspilles lige nu.
+// Variabler til tekst under coverbilledet, det som afspilles lige nu.
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-// Tallene er genrernes ID i databasen. Hver genre har en CSS-klasse og et coverbillede.
+
+// ==========================================
+// 2. De genre vi har valgt og deres billeder
+// ==========================================
+
 const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
@@ -17,6 +25,11 @@ const genreOptions = {
     1: { style: "rock", cover: "rock.png" },
     24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
 };
+
+
+// ==========================================
+// 3. Henter de genre vi har valgt og laver knapper til hver
+// ==========================================
 
 async function loadGenreButtons() {
     const container = document.getElementById("genre-buttons");
@@ -41,6 +54,7 @@ async function loadGenreButtons() {
             const button = document.createElement("button");
             button.type = "button";
             button.classList.add("genre-button", option.style);
+
             // Gem genrens ID og billedets filnavn på knappen til senere.
             button.dataset.genreId = genre.genre_id;
             button.dataset.cover = option.cover;
@@ -55,6 +69,7 @@ async function loadGenreButtons() {
             check.className = "check-circle";
 
             button.append(title, check);
+
             // Kør showGenre ved klik, og sæt knappen ind på siden.
             button.addEventListener("click", showGenre);
             container.appendChild(button);
@@ -67,10 +82,16 @@ async function loadGenreButtons() {
 udforskButton.addEventListener("click", showGenre);
 loadGenreButtons();
 
+
+// ==========================================
+// 4. Vælge en genre
+// ==========================================
+
 function showGenre(event) {
     // currentTarget er den knap, der blev klikket på.
     const button = event.currentTarget;
     const genre = button.querySelector(".genre-title").textContent;
+
     getNextTrack(button.dataset.genreId);
 
     // Filnavnet står i knappens data-cover i HTML.
@@ -79,9 +100,11 @@ function showGenre(event) {
 
     // CSS bruger aria-pressed til at markere den valgte knap.
     const previousButton = document.querySelector('.genre-button[aria-pressed="true"]');
+
     if (previousButton) {
         previousButton.setAttribute("aria-pressed", "false");
     }
+
     button.setAttribute("aria-pressed", "true");
 
     // Vis coveret, hvis der er et filnavn. Ellers vis genrens navn.
@@ -96,6 +119,11 @@ function showGenre(event) {
     }
 }
 
+
+// ==========================================
+// 5. Vælg næste track ud fra genreId eller udforsk
+// ==========================================
+
 async function getNextTrack(genreId) {
     const url = genreId ? `/api/nexttrack/${genreId}` : "/api/udforsk";
     const response = await fetch(url);
@@ -107,7 +135,10 @@ async function getNextTrack(genreId) {
 }
 
 
-//Skip knap
+// ==========================================
+// 6. Skip sang
+// ==========================================
+
 const skipButton = document.querySelector(".player-skip");
 
 skipButton.addEventListener("click", async () => {
@@ -118,9 +149,14 @@ skipButton.addEventListener("click", async () => {
     await getNextTrack(selectedGenre ? selectedGenre.dataset.genreId : null);
 
     skipButton.disabled = false;
-}); 
+});
 
-//Henter brugere ind fra databasen
+
+// ==========================================
+// 7. Hent brugere fra databasen
+// ==========================================
+
+
 async function getUsers() {
     const response = await fetch("/api/users");
     const users = await response.json();
@@ -136,5 +172,6 @@ async function getUsers() {
         userSelect.appendChild(option);
     }
 }
-//Kald af funktionen 
+
+// Kald af funktionen
 getUsers();

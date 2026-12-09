@@ -1,18 +1,27 @@
+// ==========================================
+// 1. HTML elementer med DOM
+// ==========================================
+
+// Knapper
 const udforskButton = document.querySelector(".udforsk");
+const voteButton = document.querySelector(".vote-button");
+const skipButton = document.querySelector(".player-skip");
+const changeVibeButton = document.querySelector(".vibe-button");
+
+// Billeder og tekst
 const genreCover = document.getElementById("genre-cover");
 const genreCoverLabel = document.getElementById("genre-cover-label");
-
-//Variabler til tekst under covebilledet, det som afspilles lige nu.
 const trackTitle = document.getElementById("track-title");
 const trackArtist = document.getElementById("track-artist");
 
-//Variabel til at vælge bruger
+// Variabel til at vælge bruger
 const userSelect = document.getElementById("user-select");
 
-//Variabel til at finde stem knappen
-const voteButton = document.querySelector(".vote-button");
 
-// Tallene er genrernes ID i databasen. Hver genre har en CSS-klasse og et coverbillede.
+// ==========================================
+// 2. De genre vi har valgt at bruge
+// ==========================================
+
 const genreOptions = {
     15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
@@ -24,12 +33,18 @@ const genreOptions = {
     24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
 };
 
+
+// ==========================================
+// 3. Hent genre og opret en knap til hver.
+// ==========================================
+
 async function loadGenreButtons() {
     const container = document.getElementById("genre-buttons");
 
     try {
         // Bed serveren om listen over genrer.
         const response = await fetch("/api/genres");
+
         if (!response.ok) {
             throw new Error("Kunne ikke hente genrer.");
         }
@@ -40,6 +55,7 @@ async function loadGenreButtons() {
         for (const genre of genres) {
             // Brug genrens ID til at finde farve og billede ovenfor.
             const option = genreOptions[genre.genre_id];
+
             if (!option) {
                 continue;
             }
@@ -47,7 +63,7 @@ async function loadGenreButtons() {
             const button = document.createElement("button");
             button.type = "button";
             button.classList.add("genre-button", option.style);
-            
+
             // Gem genrens ID og billedets filnavn på knappen til senere.
             button.dataset.genreId = genre.genre_id;
             button.dataset.cover = option.cover;
@@ -66,10 +82,12 @@ async function loadGenreButtons() {
             voteCount.textContent = "0 stemmer";
 
             button.append(title, check, voteCount);
+
             // Kør showGenre ved klik, og sæt knappen ind på siden.
             button.addEventListener("click", showGenre);
             container.appendChild(button);
         }
+
     } catch {
         container.textContent = "Kunne ikke hente genrer.";
     }
@@ -78,12 +96,12 @@ async function loadGenreButtons() {
 udforskButton.addEventListener("click", showGenre);
 loadGenreButtons();
 
+
 // ==========================================
-// HENT ANTAL STEMMER
+// 4. Antal stemmer på knapper
 // ==========================================
 
-// Henter antal stemmer fra API'et og viser dem
-// på de tilhørende genreknapper.
+// Henter antal stemmerne fra databasen og viser dem på knapperne
 
 async function loadGenreVoteCounts() {
     const response = await fetch("/api/genre-votes");
@@ -102,6 +120,9 @@ async function loadGenreVoteCounts() {
 }
 
 
+// ==========================================
+// 5. Vælg genre som du kan stemme på
+// ==========================================
 
 function showGenre(event) {
     const button = event.currentTarget;
@@ -132,11 +153,21 @@ function showGenre(event) {
     }
 }
 
+
+// ==========================================
+// 6. Finder den valgte genre med aria pressed
+// ==========================================
+
 function getSelectedGenres() {
     return document.querySelectorAll(
         '.genre-button[aria-pressed="true"]'
     );
 }
+
+
+// ==========================================
+// 7. Valg af track ud fra genreId eller udforsk
+// ==========================================
 
 async function getNextTrack(genreId) {
     const url = genreId ? `/api/nexttrack/${genreId}` : "/api/udforsk";
@@ -148,7 +179,10 @@ async function getNextTrack(genreId) {
     trackArtist.textContent = track.artist;
 }
 
-const skipButton = document.querySelector(".player-skip");
+
+// ==========================================
+// 8. Skip knap
+// ==========================================
 
 skipButton.addEventListener("click", async () => {
     const selectedGenre = document.querySelector('.genre-button[aria-pressed="true"]');
@@ -160,6 +194,10 @@ skipButton.addEventListener("click", async () => {
     skipButton.disabled = false;
 });
 
+
+// ==========================================
+// 9. Hent brugere fra databasen
+// ==========================================
 
 async function getUsers() {
     const response = await fetch("/api/users");
@@ -175,8 +213,13 @@ async function getUsers() {
     }
 }
 
-//Kald af funktionen 
+// Kald af funktionen
 getUsers();
+
+
+// ==========================================
+// 10. Send dine stemmer til serveren
+// ==========================================
 
 async function sendVote(genreId) {
     const response = await fetch("/api/votes", {
@@ -201,6 +244,10 @@ async function sendVote(genreId) {
 }
 
 
+// ==========================================
+// 11. Stem på den genre du har valgt
+// ==========================================
+
 voteButton.addEventListener("click", async () => {
     const selectedGenres = getSelectedGenres();
 
@@ -208,6 +255,7 @@ voteButton.addEventListener("click", async () => {
         alert("Du skal vælge mindst 1 genre");
         return;
     }
+
     try {
         for (const genre of selectedGenres) {
             await sendVote(genre.dataset.genreId);
@@ -222,12 +270,15 @@ voteButton.addEventListener("click", async () => {
         });
 
     } catch (error) {
-    alert("Fejl: " + error.message);
-    console.error(error);
-}
+        alert("Fejl: " + error.message);
+        console.error(error);
+    }
 });
 
-const changeVibeButton = document.querySelector(".vibe-button");
+
+// ==========================================
+// 12. Change the vibe/Nulstil
+// ==========================================
 
 changeVibeButton.addEventListener("click", async () => {
     const response = await fetch("/api/votes", {
@@ -249,12 +300,8 @@ changeVibeButton.addEventListener("click", async () => {
     });
 
     document.querySelectorAll(".antal-stemmer").forEach(stemmer => {
-    stemmer.textContent = "0 stemmer";
+        stemmer.textContent = "0 stemmer";
     });
 
     alert("Afstemningen er nulstillet!");
-
-
 });
-
-
