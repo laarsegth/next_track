@@ -23,7 +23,7 @@ const userSelect = document.getElementById("user-select");
 // ==========================================
 
 const genreOptions = {
-    15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
+    15: { style: "electronic", cover: "elektronisk.png" },
     2: { style: "jazz", cover: "jazz.png" },
     17: { label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
     23: { label: "Alternative", style: "indie", cover: "Alternative.png" },
@@ -58,6 +58,7 @@ async function loadGenreButtons() {
 
             if (!option) {
                 continue;
+                // Hvis genren ikke findes i vores liste, springer vi den over(logical not).
             }
 
             const button = document.createElement("button");
@@ -101,7 +102,7 @@ loadGenreButtons();
 // 4. Antal stemmer på knapper
 // ==========================================
 
-// Henter antal stemmerne fra databasen og viser dem på knapperne
+// Henter antal stemmer fra databasen og viser dem på knapperne
 
 async function loadGenreVoteCounts() {
     const response = await fetch("/api/genre-votes");
@@ -230,6 +231,8 @@ async function sendVote(genreId) {
         body: JSON.stringify({
             user_id: userSelect.value,
             genre_id: genreId
+            //userSelect.value finder ID'et på den bruger, der er valgt i bruger-dropdown menuen.
+            //genreId er ID'et på den genre, brugeren stemmer på. Så serveren får at vide, både HVEM der stemmer, og HVAD der stemmes på.
         })
     });
 
