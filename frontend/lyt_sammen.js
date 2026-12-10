@@ -19,7 +19,7 @@ const userSelect = document.getElementById("user-select");
 
 
 // ==========================================
-// 2. De genre vi har valgt at bruge
+// 2. De genrer vi har valgt at bruge
 // ==========================================
 
 const genreOptions = {
@@ -35,7 +35,7 @@ const genreOptions = {
 
 
 // ==========================================
-// 3. Hent genre og opret en knap til hver.
+// 3. Hent genrer og opret en knap til hver.
 // ==========================================
 
 async function loadGenreButtons() {
@@ -121,7 +121,7 @@ async function loadGenreVoteCounts() {
 
 
 // ==========================================
-// 5. Vælg genre som du kan stemme på
+// 5. Vælg genrer som du kan stemme på
 // ==========================================
 
 function showGenre(event) {

@@ -12,7 +12,7 @@ const trackArtist = document.getElementById("track-artist");
 
 
 // ==========================================
-// 2. De genre vi har valgt og deres billeder
+// 2. De genrer vi har valgt og deres billeder
 // ==========================================
 
 const genreOptions = {
@@ -84,7 +84,7 @@ loadGenreButtons();
 
 
 // ==========================================
-// 4. Vælge en genre
+// 4. Vælg en genre
 // ==========================================
 
 function showGenre(event) {
