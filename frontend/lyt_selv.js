@@ -16,16 +16,15 @@ const trackArtist = document.getElementById("track-artist");
 // ==========================================
 
 const genreOptions = {
-    15: { label: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
-    2: { style: "jazz", cover: "jazz.png" },
-    17: { label: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
-    23: { label: "Alternative", style: "indie", cover: "Alternative.png" },
-    9: { style: "pop", cover: "pop.png" },
-    14: { label: "Soul", style: "soul", cover: "soul.png" },
-    1: { style: "rock", cover: "rock.png" },
-    24: { label: "Klassisk", style: "klassisk", cover: "klassisk.png" },
-};
-
+    15: { name: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
+    2: { name: "Jazz", style: "jazz", cover: "jazz.png" },
+    17: { name: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
+    23: { name: "Alternative", style: "indie", cover: "alternative.png" },
+    9: { name: "Pop", style: "pop", cover: "pop.png" },
+    14: { name: "Soul", style: "soul", cover: "soul.png" },
+    1: { name: "Rock", style: "rock", cover: "rock.png" },
+    24: { name: "Klassisk", style: "klassisk", cover: "klassisk.png" },
+}
 
 // ==========================================
 // 3. Henter de genre vi har valgt og laver knapper til hver
@@ -62,7 +61,7 @@ async function loadGenreButtons() {
 
             const title = document.createElement("span");
             title.className = "genre-title";
-            title.textContent = option.label ?? genre.name;
+            title.textContent = option.name;
 
             // Tilføj cirklen, hvor fluebenet vises, når knappen vælges.
             const check = document.createElement("span");

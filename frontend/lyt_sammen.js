@@ -26,7 +26,7 @@ const genreOptions = {
     15: { name: "Elektronisk", style: "electronic", cover: "elektronisk.png" },
     2: { name: "Jazz", style: "jazz", cover: "jazz.png" },
     17: { name: "Hip-hop", style: "hiphop", cover: "hiphop.png" },
-    23: { name: "Alternative", style: "indie", cover: "Alternative.png" },
+    23: { name: "Alternative", style: "indie", cover: "alternative.png" },
     9: { name: "Pop", style: "pop", cover: "pop.png" },
     14: { name: "Soul", style: "soul", cover: "soul.png" },
     1: { name: "Rock", style: "rock", cover: "rock.png" },
